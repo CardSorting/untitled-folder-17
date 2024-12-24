@@ -32,15 +32,18 @@ def make_celery(app):
 
 # Initialize Flask app and Celery
 flask_app = create_app()
-celery_app = make_celery(flask_app)
+celery = make_celery(flask_app)
 
 # Register tasks from modules
 from .tasks import chat_tasks, companion_tasks
 
-# Register chat tasks
-chat_task_registry = chat_tasks.register_tasks(celery_app)
-process_chat_message = chat_task_registry['process_chat_message']
-
 # Register companion tasks
-companion_task_registry = companion_tasks.register_tasks(celery_app)
+companion_task_registry = companion_tasks.register_tasks(celery)
 process_companion_chat = companion_task_registry['process_companion_chat']
+
+from .celery_app import celery
+
+__all__ = ['celery']
+
+if __name__ == '__main__':
+    celery.start()
